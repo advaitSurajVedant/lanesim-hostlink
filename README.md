@@ -126,8 +126,13 @@ docs/    design notes
 | 6 | Measurements written into this README | |
 | 7 | Review pass, tag v1.0 | |
 
-## Open questions
+## Decisions
 
-1. FIFO depth: 16 words per FIFO as the default?
-2. Should `RUN` carry a repeat count, so one command runs several simulated cycles?
-3. Tile side in the testbench: a small model of the host port first, the real v1 tile later?
+| Decision | Choice | Why |
+|---|---|---|
+| Handshake | valid/ready on both host-side ports | Same rule as AXI-Stream; backpressure is built in |
+| Word format | Framed commands (`WRITE`, `RUN`, `READ`) | The host can queue a whole simulated cycle |
+| Clock crossing | Gray-code pointers through two flip-flops | One bit changes per step, so a pointer sampled mid-change is still a valid value |
+| FIFO depth | 16 words, a parameter | Tests reach full and empty quickly; the benchmark sweeps 16 to 256 |
+| `RUN` | One simulated cycle per command | Smallest state machine; revisit in stage 7 if the numbers call for it |
+| Tile side in the testbench | A small model in stages 1 to 5, the real v1 tile in stage 6 | The link is verified on its own first |
